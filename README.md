@@ -26,7 +26,7 @@ W repozytorium znajduje się folder `gerber_to_order` z kompletnymi plikami prod
 | **Zewnętrzne wyjście THT (moduł HT-RA62)** | Aby zewnętrzne wyjście lutowane THT działało prawidłowo, **należy wykonać zworkę bezpośrednio na module HT-RA62** (zgodnie z dokumentacją modułu – zobacz zdjęcie poniżej). |
 | **CHARGEBOOST (ProMicro nrf52840)** | ⚠️ **Nie zapomnij zlutować zworki CHARGEBOOST na płytce ProMicro**, bo dosięgnie cię *klątwa super-wolnego ładowania baterii*! |
 
-**Zworka na module HT-RA62 (dla wyjścia THT):**  
+**Zworka na module HT-RA62 (dla wyjścia THT domyślnie moduł działa na złączu obok):**  
 ![](PHOTOS/ht_ra62_zworka.png)
 
 ---
