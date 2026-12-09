@@ -6,10 +6,12 @@ To jest wstępna wersja płytki PCB przeznaczonej dla modułu radiowego **HT-RA6
 
 Płytka została zaprojektowana z myślą o oprogramowaniu **FakeTec** – działa na niej **Meshtastic** oraz **Meshcore**.
 
-Projekt jest w trakcie budowy i nie został jeszcze przetestowany, dlatego może wymagać dalszych poprawek.  
-Osobiście nie testowałem jeszcze tej konkretnej płytki, ale na podstawie założeń projektu **powinna działać poprawnie**.
+> ⚠️ **Status projektu i ważne uwagi:**
+> * **Wstępne testy:** Płytka została już wstępnie przetestowana – po wlutowaniu nRF52840 i wpięciu modułu HT-RA62 układ uruchamia się poprawnie. Zewnętrzne wyjścia nie były jeszcze dokładnie testowane.
+> * **Układ BMS nie działa:** W obecnej rewizji płytki układ BMS jest źle połączony – **należy używać wyłącznie trybu DIRECT** (zworka **JP3**). Zostanie to poprawione w kolejnej wersji.
+> * **Aktualizacja wkrótce:** Strona i pliki projektu będą wkrótce aktualizowane w związku z nadchodzącą wersją **v3** v2 posiada miejsce na filtr SAW ale będzie skip na wersję v3 z sprawnym bms na płytce.
 
-W repozytorium znajduje się folder gerber_to_order z kompletnymi plikami produkcyjnymi, które można bezpośrednio wysłać do **JLCPCB**, aby wykonać własne prototypy i samodzielnie przetestować działanie płytki.
+W repozytorium znajduje się folder `gerber_to_order` z kompletnymi plikami produkcyjnymi, które można bezpośrednio wysłać do **JLCPCB**, aby wykonać własne prototypy i samodzielnie przetestować działanie płytki.
 
 ---
 
@@ -20,21 +22,27 @@ W repozytorium znajduje się folder gerber_to_order z kompletnymi plikami produk
 | **BT_C3** | Jeśli chcesz używać anteny Bluetooth, **połącz punkt BT_C3 z kondensatorem C3 znajdującym się na górze płytki ProMicro NRF52840**. |
 | **J2** | **Musisz zlutować (zrobić zworkę)** w tym miejscu, jeśli **nie** wlutujesz tam kabelków od przycisku. Jest to **miejsce odcinania zasilania od pakietu baterii do płytki PCB**. |
 | **BAT2** | W złącze **BAT2** wpinasz **pakiet baterii / zasilanie**. |
-| **JP3** | Punkt na dole płytki PCB. Zlutuj odpowiednią zworkę w zależności od użytku: <br>• **DIRECT** – masz **bezpośrednie połączenie z bateriami bez układu BMS** <br>• **BMS** – zasilanie idzie **przez układ zabezpieczający (BMS)** |
+| **JP3** | Punkt na dole płytki PCB. Zlutuj odpowiednią zworkę: <br>• **DIRECT** – **bezpośrednie połączenie z bateriami bez układu BMS (WYMAGANE – używaj tylko tego trybu!)** <br>• **BMS** – ⚠️ *nieużywane w tej wersji (układ BMS nie działa, zostanie poprawiony w nowszej rewizji)* |
+| **Zewnętrzne wyjście THT (moduł HT-RA62)** | Aby zewnętrzne wyjście lutowane THT działało prawidłowo, **należy wykonać zworkę bezpośrednio na module HT-RA62** (zgodnie z dokumentacją modułu – zobacz zdjęcie poniżej). |
 | **CHARGEBOOST (ProMicro nrf52840)** | ⚠️ **Nie zapomnij zlutować zworki CHARGEBOOST na płytce ProMicro**, bo dosięgnie cię *klątwa super-wolnego ładowania baterii*! |
+
+**Zworka na module HT-RA62 (dla wyjścia THT):**  
+![](PHOTOS/ht_ra62_zworka.png)
 
 ---
 
 🇬🇧 **ENG**
 
-This is an early version of a PCB designed for the **HT-RA62** radio module.
+This is an early version of a PCB designed for the **HT-RA62** radio module paired with an nrf52840 board.
 
 The board is intended to be used with **FakeTec-based firmware** – it supports **Meshtastic** and **Meshcore**.
 
-The project is still under development and has not been tested yet, so it may require further adjustments.  
-I have not tested this particular board myself yet, but based on the design it **should work correctly**.
+> ⚠️ **Project status & important notes:**
+> * **Preliminary testing:** The board has been preliminarily tested – after mounting the nRF52840 and connecting the HT-RA62 module, the board powers up and runs properly. External outputs have not been tested yet.
+> * **Onboard BMS does not work:** In the current PCB revision, the BMS circuit is non-functional – **you must use DIRECT mode only** (**JP3** jumper). This will be fixed in a newer version.
+> * **Update coming soon:** This page and repository will be updated soon as **version v3** is on the way.
 
-The repository includes a folder with complete manufacturing files that can be sent directly to JLCPCB to produce your own prototypes and test the board yourself.
+The repository includes the `gerber_to_order` folder with complete manufacturing files that can be sent directly to **JLCPCB** to produce your own prototypes and test the board yourself.
 
 ---
 
@@ -45,19 +53,24 @@ The repository includes a folder with complete manufacturing files that can be s
 | **BT_C3** | If you want to use the Bluetooth antenna, **connect the BT_C3 point to the capacitor C3 located on the top side of the ProMicro NRF52840 board**. |
 | **J2** | You **must solder a jumper** here if you do **not** solder wires from the push button. This is the **power cut-off point from the battery pack to the PCB**. |
 | **BAT2** | Plug the **battery pack / power supply** into the **BAT2** connector. |
-| **JP3** | Point at the bottom of the PCB. Solder the jumper depending on your use case: <br>• **DIRECT** – **direct connection to the batteries without the BMS** <br>• **BMS** – power goes **through the protection circuit (BMS)** |
-| **CHARGEBOOST (ProMicron rf52840)** | ⚠️ **Don’t forget to solder the CHARGEBOOST jumper on the ProMicro board**, otherwise you’ll be cursed with *super-slow battery charging*! |
+| **JP3** | Point at the bottom of the PCB. Solder the jumper as follows: <br>• **DIRECT** – **direct connection to the batteries without the BMS (REQUIRED – use this mode only!)** <br>• **BMS** – ⚠️ *do not use in this revision (onboard BMS does not work, will be fixed in a newer version)* |
+| **External THT output (HT-RA62 module)** | For the external soldered THT output to work, **you need to bridge a jumper directly on the HT-RA62 module** (see photo below). |
+| **CHARGEBOOST (ProMicro nrf52840)** | ⚠️ **Don’t forget to solder the CHARGEBOOST jumper on the ProMicro board**, otherwise you’ll be cursed with *super-slow battery charging*! |
 
+**Jumper on the HT-RA62 module (for THT output):**  
+![](PHOTOS/ht_ra62_zworka.png)
+
+---
 
 ## 📦 BOM – Bill of Materials
 | Element / Part                               | Opis / Description                      | Link                                       |
 |----------------------------------------------|-----------------------------------------|--------------------------------------------|
 | **Guzik 3x6x4.3mm / Button**                 | Tactile switch                          | https://s.click.aliexpress.com/e/_c45q3wJj |
-| **Pro Micro NRF52840**                            | Moduł sterujący / controller module     | https://s.click.aliexpress.com/e/_c35eE1rf |
+| **Pro Micro NRF52840**                       | Moduł sterujący / controller module     | https://s.click.aliexpress.com/e/_c35eE1rf |
 | **Rezystory 0805 / Resistors 0805**          | Standard SMD resistors                  | https://s.click.aliexpress.com/e/_c3W7grmd |
 | **Kondensatory 0805 / Capacitors 0805**      | Standard SMD capacitors                 | https://s.click.aliexpress.com/e/_c32s48df |
-| **BMS F312F‑G**                              | Battery management system               | https://s.click.aliexpress.com/e/_c4cIWJS9 |
-| **MOSFET 8205A**                             | Dual MOSFET                             | https://s.click.aliexpress.com/e/_c3kEg6Cz |
+| **BMS F312F‑G**                              | Battery management system *(nieużywany w tej rewizji / unused in this rev)* | https://s.click.aliexpress.com/e/_c4cIWJS9 |
+| **MOSFET 8205A**                             | Dual MOSFET *(nieużywany w tej rewizji / unused in this rev)* | https://s.click.aliexpress.com/e/_c3kEg6Cz |
 | **2xZŁĄCZE SMA(GÓRNE)BWSMA-KWE-Z001**        | 2xSMA CONNECTOR(UP)BWSMA-KWE-Z001       | https://s.click.aliexpress.com/e/_c3BdU6El |
 | **Moduł Radiowy HT-RA62(868Mhz)**            | HT-RA62 LORA RADIO MODULE(868Mhz)       | https://s.click.aliexpress.com/e/_c3Z7NUnB |
 | **(Opcjonalnie) OLED 0.96" SSD1306**         | Optional display                        | https://s.click.aliexpress.com/e/_c36V0BV3 |
@@ -75,8 +88,6 @@ Ten projekt powstał z **pasji i chęci pomocy innym** – może właśnie **Tob
 Jeśli **pomogłem Ci w czymś ważnym**, możesz się odwdzięczyć symbolicznie:  
 **☕ kawą, 🍺 piwkiem albo energetykiem ⚡ – wybór należy do Ciebie!**
 
-
-
 ### 🧠 Twoje wsparcie:
 
 - **Pozwala rozwijać** ten i kolejne projekty 🚀  
@@ -86,7 +97,7 @@ Jeśli **pomogłem Ci w czymś ważnym**, możesz się odwdzięczyć symboliczni
 - **Pomaga kolejnym osobom**, którym może się to przydać 🙌  
 - **Dajesz mi znak, że to działa i warto** 👏
 
-###  **Metody Wsparcia:**
+### **Metody Wsparcia:**
 ### ☕︎ **Wsparcie przez BuyMeCoffee:**
 
 [![Kup mi kawę](https://img.shields.io/badge/Kup%20mi%20kawę-%E2%98%95%EF%B8%8F-orange?style=for-the-badge&logo=buy-me-a-coffee)](https://buymeacoffee.com/nekkogamma)
@@ -105,7 +116,4 @@ Jeśli **pomogłem Ci w czymś ważnym**, możesz się odwdzięczyć symboliczni
 🔗 **Alternatywnie**:  
 [revolut.me/nekkogamma](https://revolut.me/nekkogamma)
 
-
-
-
-<img src="PHOTOS/memewsparcie.png" alt="funny support meme" width="400"/>  
+<img src="PHOTOS/memewsparcie.png" alt="funny support meme" width="400"/>
