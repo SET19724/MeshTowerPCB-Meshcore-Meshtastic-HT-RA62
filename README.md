@@ -13,6 +13,8 @@ Płytka została zaprojektowana z myślą o oprogramowaniu **FakeTec** – dzia�
 
 W repozytorium znajduje się folder `gerber_to_order` z kompletnymi plikami produkcyjnymi, które można bezpośrednio wysłać do **JLCPCB**, aby wykonać własne prototypy i samodzielnie przetestować działanie płytki.
 
+Najnowszy bootloader do płytki **nRF** znajdziesz w folderze `Bootloader` lub bezpośrednio w repozytorium twórcy: [Adafruit_nRF52_Bootloader_OTAFIX](https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX).
+
 ---
 
 ## ⚙️ Instrukcja montażu (PL)
@@ -43,6 +45,8 @@ The board is intended to be used with **FakeTec-based firmware** – it supports
 > * **Update coming soon:** This page and repository will be updated soon as **version v3** is on the way.
 
 The repository includes the `gerber_to_order` folder with complete manufacturing files that can be sent directly to **JLCPCB** to produce your own prototypes and test the board yourself.
+
+You can find the latest bootloader for the **nRF** board in the `Bootloader` folder or directly in the creator's repository: [Adafruit_nRF52_Bootloader_OTAFIX](https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX).
 
 ---
 
