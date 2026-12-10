@@ -15,43 +15,44 @@ jobs:
       - name: Pobierz Twoje repo
         uses: actions/checkout@v4
 
-      - name: Pobierz najnowsze stabilne bootloadery (releases/latest)
+      - name: Pobierz najnowsze bootloadery (OTAFIX oraz Meshtastic)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           mkdir -p "Bootloader OTA"
 
-          # --- 1. Repo OTAFIX (tylko oficjalne latest) ---
-          URL_OTAFIX=$(gh api "repos/oltaco/Adafruit_nRF52840_Bootloader_OTAFIX/releases/latest" \
-            --jq '.assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
+          # --- 1. Repo OTAFIX (autor oznacza wydania jako pre-release, więc /releases/latest zwraca 404) ---
+          URL_OTAFIX=$(gh api "repos/oltaco/Adafruit_nRF52840_Bootloader_OTAFIX/releases?per_page=10" \
+            --jq '[.[] | select(.draft == false)][0].assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
             | head -n 1)
 
-          if [ -z "$URL_OTAFIX" ] || [ "$URL_OTAFIX" = "null" ]; then
-            echo "Brak stabilnego wydania latest z plikiem nosd.uf2 w repo OTAFIX!"
+          if [ -z "$URL_OTAFIX" ] || [[ "$URL_OTAFIX" != https://* ]]; then
+            echo "Nie znaleziono poprawnego linku do pliku nosd.uf2 w repo OTAFIX!"
             exit 1
           fi
 
           ORIG_OTAFIX=$(basename "$URL_OTAFIX")
           NEW_OTAFIX="${ORIG_OTAFIX%.uf2}_by_OTAFIX.uf2"
 
-          echo "Znaleziono OTAFIX (latest): $NEW_OTAFIX"
+          echo "Znaleziono OTAFIX: $NEW_OTAFIX"
           rm -f "Bootloader OTA/"*_nosd_by_OTAFIX.uf2
           curl -fSL "$URL_OTAFIX" -o "Bootloader OTA/$NEW_OTAFIX"
 
-          # --- 2. Repo Meshtastic (tylko oficjalne latest) ---
-          URL_MESHTASTIC=$(gh api "repos/meshtastic/nRF52_Bootloader/releases/latest" \
-            --jq '.assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
+          # --- 2. Repo Meshtastic (tylko stabilne wydania, bez pre-release) ---
+          URL_MESHTASTIC=$(gh api "repos/meshtastic/nRF52_Bootloader/releases?per_page=10" \
+            --jq '[.[] | select(.draft == false and .prerelease == false)][0].assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
             | head -n 1)
 
-          if [ -z "$URL_MESHTASTIC" ] || [ "$URL_MESHTASTIC" = "null" ]; then
-            echo "Brak stabilnego wydania latest z plikiem nosd.uf2 w repo Meshtastic!"
+          if [ -z "$URL_MESHTASTIC" ] || [[ "$URL_MESHTASTIC" != https://* ]]; then
+            echo "Nie znaleziono poprawnego linku do pliku nosd.uf2 w repo Meshtastic!"
             exit 1
           fi
 
           ORIG_MESHTASTIC=$(basename "$URL_MESHTASTIC")
           NEW_MESHTASTIC="${ORIG_MESHTASTIC%.uf2}_by_meshtastic.uf2"
 
-          echo "Znaleziono Meshtastic (latest): $NEW_MESHTASTIC"
+          echo "Znaleziono Meshtastic: $NEW_MESHTASTIC"
           rm -f "Bootloader OTA/"*_nosd_by_meshtastic.uf2
           curl -fSL "$URL_MESHTASTIC" -o "Bootloader OTA/$NEW_MESHTASTIC"
 
