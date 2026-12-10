@@ -16,15 +16,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Pobierz najnowsze bootloadery latest (OTAFIX oraz Meshtastic)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p "Bootloader OTA"
 
-          # --- 1. Repo OTAFIX (tylko latest, bez tokena repozytorium) ---
-          URL_OTAFIX=$(curl -fsSL -H "User-Agent: GitHub-Actions-Sync" \
-            "https://api.github.com/repos/oltaco/Adafruit_nRF52840_Bootloader_OTAFIX/releases/latest" \
-            | jq -r '.assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
-            | head -n 1)
+          # --- 1. Repo OTAFIX (tylko latest) ---
+          URL_OTAFIX=$(curl -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: GitHub-Actions-Sync" \
+            "https://api.github.com/repos/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/latest" \
+            | jq -r '[.assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url][0] // empty')
 
           if [ -z "$URL_OTAFIX" ] || [[ "$URL_OTAFIX" != https://* ]]; then
             echo "Nie znaleziono pliku nosd.uf2 w latest repo OTAFIX!"
@@ -39,10 +43,12 @@ jobs:
           curl -fSL "$URL_OTAFIX" -o "Bootloader OTA/$NEW_OTAFIX"
 
           # --- 2. Repo Meshtastic (tylko latest) ---
-          URL_MESHTASTIC=$(curl -fsSL -H "User-Agent: GitHub-Actions-Sync" \
+          URL_MESHTASTIC=$(curl -fsSL \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: GitHub-Actions-Sync" \
             "https://api.github.com/repos/meshtastic/nRF52_Bootloader/releases/latest" \
-            | jq -r '.assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
-            | head -n 1)
+            | jq -r '[.assets[]? | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url][0] // empty')
 
           if [ -z "$URL_MESHTASTIC" ] || [[ "$URL_MESHTASTIC" != https://* ]]; then
             echo "Nie znaleziono pliku nosd.uf2 w latest repo Meshtastic!"
@@ -60,6 +66,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "Bootloader OTA/"
-          git diff --staged --quiet || git commit -m "Aktualizacja bootloaderów ProMicro nRF52840 (OTAFIX / Meshtastic)"
-          git push
+          git add -A "Bootloader OTA/"
+          if ! git diff --staged --quiet; then
+            git commit -m "Aktualizacja bootloaderów ProMicro nRF52840 (OTAFIX / Meshtastic)"
+            git push
+          fi
