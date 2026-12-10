@@ -15,29 +15,52 @@ jobs:
       - name: Pobierz Twoje repo
         uses: actions/checkout@v4
 
-      - name: Pobierz najnowszy bootloader nosd.uf2 z releases
+      - name: Pobierz najnowsze bootloadery z numerami wersji (OTAFIX oraz Meshtastic)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "Bootloader OTA"
-          
-          DOWNLOAD_URL=$(curl -s "https://api.github.com/repos/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/latest" \
+
+          # --- 1. Repo OTAFIX ---
+          URL_OTAFIX=$(curl -s "https://api.github.com/repos/oltaco/Adafruit_nRF52840_Bootloader_OTAFIX/releases/latest" \
             | jq -r '.assets[] | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
             | head -n 1)
 
-          if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" = "null" ]; then
-            echo "Nie znaleziono pasującego pliku w najnowszym release!"
+          if [ -z "$URL_OTAFIX" ] || [ "$URL_OTAFIX" = "null" ]; then
+            echo "Nie znaleziono pliku nosd.uf2 w repo OTAFIX!"
             exit 1
           fi
 
-          echo "Znaleziono plik: $DOWNLOAD_URL"
-          
-          curl -fSL "$DOWNLOAD_URL" -o "Bootloader OTA/update-promicro_nrf52840_bootloader_latest_nosd.uf2"
+          # Wyciąga nazwę pliku z URL i zamienia .uf2 na _by_OTAFIX.uf2
+          ORIG_OTAFIX=$(basename "$URL_OTAFIX")
+          NEW_OTAFIX="${ORIG_OTAFIX%.uf2}_by_OTAFIX.uf2"
+
+          echo "Znaleziono OTAFIX: $NEW_OTAFIX"
+          rm -f "Bootloader OTA/"*_nosd_by_OTAFIX.uf2
+          curl -fSL "$URL_OTAFIX" -o "Bootloader OTA/$NEW_OTAFIX"
+
+          # --- 2. Repo Meshtastic ---
+          URL_MESHTASTIC=$(curl -s "https://api.github.com/repos/meshtastic/nRF52_Bootloader/releases/latest" \
+            | jq -r '.assets[] | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
+            | head -n 1)
+
+          if [ -z "$URL_MESHTASTIC" ] || [ "$URL_MESHTASTIC" = "null" ]; then
+            echo "Nie znaleziono pliku nosd.uf2 w repo Meshtastic!"
+            exit 1
+          fi
+
+          # Wyciąga nazwę pliku z URL i zamienia .uf2 na _by_meshtastic.uf2
+          ORIG_MESHTASTIC=$(basename "$URL_MESHTASTIC")
+          NEW_MESHTASTIC="${ORIG_MESHTASTIC%.uf2}_by_meshtastic.uf2"
+
+          echo "Znaleziono Meshtastic: $NEW_MESHTASTIC"
+          rm -f "Bootloader OTA/"*_nosd_by_meshtastic.uf2
+          curl -fSL "$URL_MESHTASTIC" -o "Bootloader OTA/$NEW_MESHTASTIC"
 
       - name: Zapisz zmiany jeśli pojawiła się nowa wersja
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "Bootloader OTA/"
-          git diff --staged --quiet || git commit -m "Aktualizacja bootloadera ProMicro nRF52840 (nosd.uf2)"
+          git diff --staged --quiet || git commit -m "Aktualizacja bootloaderów ProMicro nRF52840 (OTAFIX / Meshtastic)"
           git push
