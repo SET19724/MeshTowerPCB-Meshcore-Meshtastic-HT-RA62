@@ -1,0 +1,43 @@
+name: Sync ProMicro nRF52840 Bootloader
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * *' # uruchamia się codziennie o 4:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz Twoje repo
+        uses: actions/checkout@v4
+
+      - name: Pobierz najnowszy bootloader nosd.uf2 z releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "Bootloader OTA"
+          
+          DOWNLOAD_URL=$(curl -s "https://api.github.com/repos/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/latest" \
+            | jq -r '.assets[] | select(.name | test("^update-promicro_nrf52840_bootloader-.*_nosd\\.uf2$")) | .browser_download_url' \
+            | head -n 1)
+
+          if [ -z "$DOWNLOAD_URL" ] || [ "$DOWNLOAD_URL" = "null" ]; then
+            echo "Nie znaleziono pasującego pliku w najnowszym release!"
+            exit 1
+          fi
+
+          echo "Znaleziono plik: $DOWNLOAD_URL"
+          
+          curl -fSL "$DOWNLOAD_URL" -o "Bootloader OTA/update-promicro_nrf52840_bootloader_latest_nosd.uf2"
+
+      - name: Zapisz zmiany jeśli pojawiła się nowa wersja
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "Bootloader OTA/"
+          git diff --staged --quiet || git commit -m "Aktualizacja bootloadera ProMicro nRF52840 (nosd.uf2)"
+          git push
