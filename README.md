@@ -13,7 +13,17 @@ Płytka została zaprojektowana z myślą o oprogramowaniu **FakeTec** – dzia�
 
 W repozytorium znajduje się folder `gerber_to_order` z kompletnymi plikami produkcyjnymi, które można bezpośrednio wysłać do **JLCPCB**, aby wykonać własne prototypy i samodzielnie przetestować działanie płytki.
 
-Najnowszy bootloader do płytki **nRF** znajdziesz w folderze `Bootloader` lub bezpośrednio w repozytorium twórcy: [Adafruit_nRF52_Bootloader_OTAFIX](https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX).
+### Bootloader (nRF52840)
+
+W folderze `Bootloader OTA` znajdziesz **dwie wersje bootloadera** do wyboru:
+* **Oryginalna wersja (OTAFIX):** [Adafruit_nRF52_Bootloader_OTAFIX](https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX)
+* **Nowsza, częściej aktualizowana wersja od Meshtastic:** [Meshtastic nRF52_Bootloader](https://github.com/meshtastic/nRF52_Bootloader)
+
+Bootloader pozwala na aktualizację oprogramowania przez **Bluetooth (OTA)** za pomocą aplikacji **DFU** (pakiet [`no.nordicsemi.android.dfu`](https://play.google.com/store/apps/details?id=no.nordicsemi.android.dfu)), dostępnej w sklepie Google Play.
+
+> **Automatyczne aktualizacje:** Ustawiłem skrypt, który codziennie sprawdza oba repozytoria i w razie pojawienia się nowej wersji automatycznie aktualizuje pliki w folderze `Bootloader OTA`.
+
+Wybór bootloadera należy już do Ciebie – osobiście wybieram ten od **Meshtastic**, ponieważ ciągle wprowadzane są do niego poprawki.
 
 ---
 
@@ -46,7 +56,17 @@ The board is intended to be used with **FakeTec-based firmware** – it supports
 
 The repository includes the `gerber_to_order` folder with complete manufacturing files that can be sent directly to **JLCPCB** to produce your own prototypes and test the board yourself.
 
-You can find the latest bootloader for the **nRF** board in the `Bootloader` folder or directly in the creator's repository: [Adafruit_nRF52_Bootloader_OTAFIX](https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX).
+### Bootloader (nRF52840)
+
+In the `Bootloader OTA` folder, you will find **two bootloader versions** to choose from:
+* **Original version (OTAFIX):** [Adafruit_nRF52_Bootloader_OTAFIX](https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX)
+* **Newer, more frequently updated version from Meshtastic:** [Meshtastic nRF52_Bootloader](https://github.com/meshtastic/nRF52_Bootloader)
+
+This bootloader allows you to perform firmware updates over **Bluetooth (OTA)** using the **DFU** app (package [`no.nordicsemi.android.dfu`](https://play.google.com/store/apps/details?id=no.nordicsemi.android.dfu)), available on the Google Play Store.
+
+> **Auto-updates:** I set up a script that checks both repositories daily and automatically updates the files in the `Bootloader OTA` folder whenever a new version is released.
+
+Which bootloader you use is up to you – personally, I choose the **Meshtastic** one because fixes and improvements are continuously being added.
 
 ---
 
